@@ -5,7 +5,10 @@ export interface AxiomTransportOptions {
   token: string
   /** `logs` for prod, `logs-dev` for everything else. */
   dataset: string
-  /** Default `https://api.axiom.co`. */
+  /**
+   * Edge deployment base URL. Default `https://us-east-1.aws.edge.axiom.co`
+   * (EU orgs: `https://eu-central-1.aws.edge.axiom.co`). New Axiom orgs must ingest here, not on api.axiom.co.
+   */
   url?: string
   /** Flush when this many events are buffered. Default 50. */
   batchSize?: number
@@ -15,14 +18,15 @@ export interface AxiomTransportOptions {
 }
 
 const MAX_PER_REQUEST = 1000
+export const DEFAULT_EDGE_URL = 'https://us-east-1.aws.edge.axiom.co'
 
 /**
  * Sends straight to Axiom's ingest API. For servers, edge functions and scripts.
  * In serverless, call `log.flush()` inside `waitUntil` before the function is frozen.
  */
 export function axiomTransport(options: AxiomTransportOptions): Transport {
-  const base = (options.url ?? 'https://api.axiom.co').replace(/\/+$/, '')
-  const endpoint = `${base}/v1/datasets/${encodeURIComponent(options.dataset)}/ingest`
+  const base = (options.url ?? DEFAULT_EDGE_URL).replace(/\/+$/, '')
+  const endpoint = `${base}/v1/ingest/${encodeURIComponent(options.dataset)}`
   const doFetch: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init))
   const batchSize = options.batchSize ?? 50
   const intervalMs = options.intervalMs ?? 2000

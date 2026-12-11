@@ -1,6 +1,6 @@
 {
   "name": "@sunnysideprojects/log",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Structured logging for sunnysideprojects apps: one schema, a client relay transport and direct Axiom ingest for servers.",
   "license": "MIT",
   "type": "module",
@@ -64,12 +64,14 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

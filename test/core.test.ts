@@ -83,3 +83,22 @@ describe('createLogger', () => {
     expect(() => log.error('x', new Error('y'))).not.toThrow()
   })
 })
+
+describe('axiomTransport', () => {
+  it('posts to the edge ingest endpoint', async () => {
+    const { axiomTransport } = await import('../src/server')
+    const urls: string[] = []
+    const t = axiomTransport({
+      token: 't',
+      dataset: 'logs-dev',
+      fetch: async input => {
+        urls.push(String(input))
+        return new Response('{}')
+      },
+    })
+    const log = createLogger({ app: 'a', env: 'dev', version: '0', platform: 'script', transport: t })
+    log.info('x')
+    await log.flush()
+    expect(urls).toEqual(['https://us-east-1.aws.edge.axiom.co/v1/ingest/logs-dev'])
+  })
+})
