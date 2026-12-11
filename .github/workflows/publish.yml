@@ -1,0 +1,25 @@
+name: Publish
+
+# Push a tag like v0.2.0 to publish. Auth is npm trusted publishing (OIDC):
+# no NPM_TOKEN secret. The very first version must be published by hand,
+# then add this workflow as a Trusted Publisher on npmjs.com.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm publish
